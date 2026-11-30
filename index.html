@@ -300,10 +300,9 @@ input[type=color]{width:42px;height:38px;border:1px solid var(--line);border-rad
   <button class="tb" id="bOpen">작업 열기</button>
   <button class="tb" id="bSave">작업 저장</button>
   <button class="tb xl" id="bExcel">엑셀 업로드</button>
-  <button class="tb" id="bQr">QR 만들기</button>
-  <button class="tb" id="bPpt">PPT 다운로드</button>
-  <button class="tb" id="bStory" title="입주민용 모바일 스토리형 제안서 (고객 제출용 PPT 구성 기준)">모바일 제안서 만들기</button>
-  <button class="tb pri" id="bExport">제안서 내보내기</button>
+  <button class="tb pri" id="bPpt">PPT 다운로드</button>
+  <button class="tb pri" id="bStory" title="입주민용 모바일 스토리형 제안서 (고객 제출용 PPT 구성 기준)">모바일 제안서 만들기</button>
+  <button class="tb pri" id="bExport">웹용 제안서 만들기</button>
 </header>
 <div class="main">
   <div class="form" id="form"></div>
@@ -330,26 +329,6 @@ input[type=color]{width:42px;height:38px;border:1px solid var(--line);border-rad
   <div class="acts"><button class="btn" data-close>닫기</button></div>
 </div></div>
 
-<div class="modal" id="mExport"><div class="mbox">
-  <h3>제안서 파일이 저장되었습니다</h3>
-  <p>다운로드된 <b>.html 파일 하나</b>에 사진·글꼴·내용이 모두 들어 있습니다. 고객에게 QR로 공유하려면:</p>
-  <ol>
-    <li>파일을 사내 제안서 게시 서버(웹 폴더)에 업로드</li>
-    <li>업로드된 주소를 작성기 <b>게시 주소 · QR</b> 칸에 입력</li>
-    <li><b>제안서 내보내기</b>를 한 번 더 눌러 같은 이름으로 다시 업로드 (제안서 끝에 QR 표시)</li>
-    <li>상단 <b>QR 만들기</b>로 인쇄용 QR 이미지 저장</li>
-  </ol>
-  <div class="warn">파일을 메일·메신저로 직접 보내도 열 수 있지만, 휴대폰에서는 웹 주소(QR)로 여는 방식이 가장 안정적입니다.</div>
-  <div class="acts"><button class="btn pri" data-close>확인</button></div>
-</div></div>
-
-<div class="modal" id="mQr"><div class="mbox">
-  <h3>QR 코드 만들기</h3>
-  <p>고객이 휴대폰으로 스캔하면 제안서가 바로 열립니다. 발표 자료·출력물·명함에 넣어 활용하세요.</p>
-  <label class="f"><span>게시 URL</span><input type="url" id="qrUrl" placeholder="https://…"></label>
-  <div class="qrbox" id="qrOut"></div>
-  <div class="acts"><button class="btn" data-close>닫기</button></div>
-</div></div>
 <div class="modal" id="mPpt"><div class="mbox wide">
   <h3>PPT 다운로드 · 슬라이드 구성</h3>
   <p>입력한 내용으로 <b>편집 가능한 PowerPoint(.pptx)</b>를 만듭니다. 발표 상황에 맞게 슬라이드를 켜고 끄거나, 끌어서 순서를 바꾸세요. 구성은 작업 파일에 함께 저장됩니다.</p>
@@ -4443,16 +4422,21 @@ window.STORY_CONFIG = {
   /* 작성기 화면: 미리보기(390×844) + 경고 + 내려받기 */
   var cur = null;
   function fbase(d) { return ((d.site.shortName || d.site.name || '제안서').replace(/[\\/:*?"<>|\s]+/g, '_')) + '_' + (d.site.revision || 'R01') + '_모바일'; }
-  function open(d) {
-    cur = d;
+  var curOpt = {};
+  function open(d, opt) {
+    cur = d; curOpt = opt || {};
     var m = document.getElementById('mStory');
     if (!m) {
       m = document.createElement('div'); m.className = 'modal'; m.id = 'mStory';
       m.innerHTML = '<div class="mbox wide" style="max-width:860px"><h3>모바일 제안서 (스토리형)</h3><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">' +
         '<div style="width:390px;height:min(844px,72vh);border:8px solid #101820;border-radius:36px;overflow:hidden;background:#000;flex:none"><iframe id="stFrame" title="모바일 제안서 미리보기" style="width:100%;height:100%;border:0;display:block"></iframe></div>' +
         '<div style="flex:1;min-width:240px"><p id="stInfo"></p><div id="stWarn"></div><p class="hint" style="font-size:12px;color:#667">고객 제출용 PPT의 슬라이드 구성(켜기 · 끄기)을 그대로 따릅니다. 미리보기의 노란 표시는 내보낸 파일에는 나오지 않습니다.</p>' +
-        '<div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" id="stOne">단일 HTML 받기</button><button class="btn" id="stZip">폴더형(zip) 받기</button><button class="btn" id="stClose">닫기</button></div></div></div></div>';
+        '<label class="f"><span>모바일 게시 주소 (QR용)</span><input type="url" id="stUrl" placeholder="https://…/모바일.html"></label>' +
+        '<div class="acts" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn pri" id="stOne">단일 HTML 받기</button><button class="btn pri" id="stQr">QR 받기</button><button class="btn pri" id="stZip">폴더형(zip) 받기</button><button class="btn" id="stClose">닫기</button></div><div id="stQrBox" style="display:flex;gap:12px;align-items:center;margin-top:10px"></div></div></div></div>';
       document.body.appendChild(m);
+      // QR 받기 (2026-11-30): 모바일 게시 주소로 인쇄용 QR — 그리기 · 저장은 작성기(curOpt.qr)
+      document.getElementById('stUrl').oninput = function () { if (curOpt.onUrl) curOpt.onUrl(this.value.trim()); };
+      document.getElementById('stQr').onclick = function () { if (curOpt.qr) curOpt.qr(document.getElementById('stQrBox'), document.getElementById('stUrl').value.trim()); };
       document.getElementById('stClose').onclick = function () { m.classList.remove('open'); document.getElementById('stFrame').srcdoc = ''; };
       document.getElementById('stOne').onclick = function () { var r = build(cur, {}); download(fbase(cur) + '.html', new Blob([r.html], { type: 'text/html;charset=utf-8' })); };
       document.getElementById('stZip').onclick = function () {
@@ -4460,6 +4444,7 @@ window.STORY_CONFIG = {
         download(fbase(cur) + '.zip', zip([{ name: 'index.html', bytes: enc.encode(r.html) }].concat(r.files.map(function (f) { return { name: f.name, bytes: b64bytes(f.data) }; }))));
       };
     }
+    document.getElementById('stUrl').value = curOpt.url || ''; document.getElementById('stQrBox').innerHTML = '';
     m.classList.add('open');
     prep(d).then(function () {   // 홀 렌더링 부품 위치를 찾은 뒤 그림
     var r = build(d, { preview: true });
@@ -4861,7 +4846,7 @@ window.STORY_CONFIG = {
     h += part('마무리', '마무리 문구 · QR');
     h += blk(N(), '마무리 문구', '', fld('closing', '마무리 문구', { area: 1, rows: 3, help: '<b>{site}</b> 자리에 짧은 이름이 들어갑니다. 끄면 문구 없이 담당자 연락처만 표시됩니다.' }), false, 'closing');
 
-    h += blk(N(), '게시 주소 · QR', '', fld('publishUrl', '게시 URL', { type: 'url', ph: 'https://…/제안서.html', help: '제안서 HTML을 업로드한 웹 주소. 입력하면 제안서 마지막에 QR이 표시되고, 상단 [QR 만들기]에서 인쇄용 QR을 받을 수 있습니다.' }));
+    h += blk(N(), '게시 주소 · QR', '', fld('publishUrl', '게시 URL', { type: 'url', ph: 'https://…/제안서.html', help: '제안서 HTML을 업로드한 웹 주소. 입력하면 제안서 마지막에 QR이 표시되고, [웹용 제안서 만들기] 창의 [QR 받기]에서 인쇄용 QR을 받을 수 있습니다.' }));
 
     $('#form').innerHTML = h;
     document.querySelectorAll('.blk').forEach(function (b, i) { if (openState.length) b.open = openState[i]; });
@@ -5527,15 +5512,6 @@ window.STORY_CONFIG = {
     catch (e) { css = fullFontCss(); toast('글꼴 최적화를 못 해 원본 글꼴을 넣었습니다 (파일이 커짐)'); }
     return shell(json, false, css);
   }
-  function exportHtml() {
-    if (!validate()) return;
-    var b = $('#bExport'); b.disabled = true; b.textContent = '만드는 중…';
-    ensureVideos(S.videoKeys(data)).then(function () {   // 웹 배포판: 영상 파일 먼저 받아 넣기
-      try { download(fname('.html'), new Blob([buildExportHtml()], { type: 'text/html;charset=utf-8' })); openModal('#mExport'); }
-      catch (e) { alert('제안서를 만들지 못했습니다.\n' + e.message); }
-      b.disabled = false; b.textContent = '제안서 내보내기';
-    });
-  }
   function saveJson() { download(fname('.json'), new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' })); toast('작업 파일을 저장했습니다'); }
   function openJson() {
     var i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
@@ -5544,12 +5520,10 @@ window.STORY_CONFIG = {
   }
 
   /* ---------------- QR ---------------- */
-  function makeQr() {
-    var url = (data.publishUrl || '').trim(), box = $('#qrOut');
-    $('#qrUrl').value = url;
-    box.innerHTML = '';
-    if (!/^https?:\/\//.test(url)) { box.innerHTML = '<div class="warn">게시 URL(https://…)을 입력하면 QR이 생성됩니다.</div>'; return; }
-    if (!window.QRCode) { box.innerHTML = '<div class="warn">QR 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.</div>'; return; }
+  // 인쇄용 QR 이미지 (2026-11-30: 상단 [QR 만들기] 대신 웹용 · 모바일 제안서 창의 [QR 받기]에서 사용)
+  function qrCanvas(url, sub, cb) {
+    if (!/^https?:\/\//.test(url || '')) { toast('게시 주소(https://…)를 먼저 입력해 주세요', 3000); return; }
+    if (!window.QRCode) { toast('QR 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', 4000); return; }
     var tmp = document.createElement('div'); new window.QRCode(tmp, { text: url, width: 600, height: 600, correctLevel: window.QRCode.CorrectLevel.H });
     setTimeout(function () {
       var src = tmp.querySelector('canvas'), cv = document.createElement('canvas'), W = 720, H = 860, c = cv.getContext('2d');
@@ -5558,14 +5532,72 @@ window.STORY_CONFIG = {
       c.fillStyle = '#0D1726'; c.textAlign = 'center'; c.font = '800 38px "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif';
       c.fillText(data.site.name || '', W / 2, 730);
       c.fillStyle = '#00964A'; c.font = '600 26px "Pretendard Variable",Pretendard,"Malgun Gothic",sans-serif';
-      c.fillText('승강기 교체공사 제안서 · 현대엘리베이터', W / 2, 785);
-      cv.id = 'qrCanvas';
-      box.innerHTML = ''; box.appendChild(cv);
-      box.insertAdjacentHTML('beforeend', '<div>휴대폰 카메라로 스캔하면<br>제안서가 바로 열립니다.<br><br><button class="btn pri" id="qrDl">PNG 저장</button></div>');
-      $('#qrDl').onclick = function () { cv.toBlob(function (b) { download(fname('_QR.png'), b); }); };
+      c.fillText(sub || '승강기 교체공사 제안서 · 현대엘리베이터', W / 2, 785);
+      cb(cv);
     }, 50);
   }
+  // QR 받기: 창 안에 QR을 보여 주고 PNG로 저장
+  function qrInto(box, url, sub, suffix) {
+    qrCanvas(url, sub, function (cv) {
+      cv.style.cssText = 'width:150px;height:auto;border:1px solid #e3e6e4;border-radius:10px';
+      box.innerHTML = ''; box.appendChild(cv);
+      box.insertAdjacentHTML('beforeend', '<span style="font-size:12px;color:#5b6573;line-height:1.5">휴대폰 카메라로 스캔하면<br>제안서가 바로 열립니다.<br>PNG 파일을 저장했습니다.</span>');
+      cv.toBlob(function (bl) { download(fname(suffix || '_QR.png'), bl); });
+    });
+  }
 
+  /* ---------------- 웹용 제안서 만들기 (2026-11-30: 모바일 제안서 창과 같은 형식 — 미리보기 · HTML 받기 · QR 받기) ---------------- */
+  function openWeb() {
+    if (!validate()) return;
+    var bt = $('#bExport'); bt.disabled = true;
+    ensureVideos(S.videoKeys(data)).then(function () {   // 웹 배포판: 영상 파일 먼저 받아 넣기
+      bt.disabled = false;
+      var m = $('#mWeb');
+      if (!m) {
+        m = document.createElement('div'); m.className = 'modal'; m.id = 'mWeb';
+        m.innerHTML = '<div class="mbox wide" style="max-width:1060px"><h3>웹용 제안서</h3><div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">' +
+          '<div style="width:640px;max-width:100%;flex:none"><div style="width:640px;height:400px;border:8px solid #101820;border-radius:14px;overflow:hidden;background:#fff;position:relative"><iframe id="wbFrame" title="웹용 제안서 미리보기" style="width:1280px;height:800px;border:0;transform:scale(.4875);transform-origin:0 0;position:absolute;left:0;top:0"></iframe></div><p style="font-size:12px;color:#667;margin:6px 0 0">PC 화면 미리보기 (축소) · 휴대폰으로 열면 모바일 화면으로 바뀝니다</p></div>' +
+          '<div style="flex:1;min-width:260px"><p id="wbInfo"></p>' +
+          '<label class="f"><span>게시 주소 (QR용)</span><input type="url" id="wbUrl" placeholder="https://…/제안서.html"></label>' +
+          '<div class="acts" style="justify-content:flex-start;flex-wrap:wrap;margin-top:10px"><button class="btn pri" id="wbHtml">HTML 받기</button><button class="btn pri" id="wbQr">QR 받기</button><button class="btn pri" id="wbZip">폴더형(zip) 받기</button><button class="btn" id="wbClose">닫기</button></div>' +
+          '<div id="wbQrBox" style="display:flex;gap:12px;align-items:center;margin-top:10px"></div>' +
+          '<ol style="font-size:12.5px;color:#4a5565;line-height:1.7;padding-left:18px;margin:12px 0 0"><li>[HTML 받기]로 받은 파일 하나에 사진 · 글꼴 · 내용이 모두 들어 있습니다.</li><li>파일을 게시 서버(웹 폴더)에 올리고 그 주소를 위 칸에 입력하세요.</li><li>[HTML 받기]를 한 번 더 눌러 같은 이름으로 다시 올리면 제안서 끝에 QR이 표시됩니다.</li><li>[QR 받기]로 인쇄용 QR 이미지를 저장하세요.</li></ol>' +
+          '<div class="warn" style="margin-top:10px">메일 · 메신저로 파일을 직접 보내도 열 수 있지만, 휴대폰에서는 웹 주소(QR)로 여는 방식이 가장 안정적입니다.</div></div></div></div>';
+        document.body.appendChild(m);
+        $('#wbClose').onclick = function () { m.classList.remove('open'); $('#wbFrame').srcdoc = ''; };
+        $('#wbHtml').onclick = function () {
+          var b = this; b.disabled = true; b.textContent = '만드는 중…';
+          setTimeout(function () {
+            try { download(fname('.html'), new Blob([buildExportHtml()], { type: 'text/html;charset=utf-8' })); toast('웹용 제안서 파일을 저장했습니다'); }
+            catch (er) { alert('제안서를 만들지 못했습니다.\n' + er.message); }
+            b.disabled = false; b.textContent = 'HTML 받기';
+          }, 30);
+        };
+        // 폴더형: 사진 · 영상(data URI)을 img/ 파일로 빼고 index.html은 상대 경로로 (글꼴은 내장 유지)
+        $('#wbZip').onclick = function () {
+          if (!window.JSZip) { toast('압축 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인하세요.', 4000); return; }
+          var b = this; b.disabled = true; b.textContent = '만드는 중…';
+          setTimeout(function () {
+            try {
+              var z = new window.JSZip(), seen = {}, n = 0;
+              var html = buildExportHtml().replace(/data:(image|video)\/(jpeg|jpg|png|webp|gif|mp4);base64,[A-Za-z0-9+\/=]+/g, function (u, t, x) {
+                if (!seen[u]) { seen[u] = 'img/' + (++n) + '.' + (x === 'jpeg' ? 'jpg' : x); z.file(seen[u], u.slice(u.indexOf(',') + 1), { base64: true }); }
+                return seen[u];
+              });
+              z.file('index.html', html);
+              z.generateAsync({ type: 'blob' }).then(function (bl) { download(fname('_웹.zip'), bl); toast('폴더형 웹용 제안서를 저장했습니다'); b.disabled = false; b.textContent = '폴더형(zip) 받기'; });
+            } catch (er) { alert('제안서를 만들지 못했습니다.\n' + er.message); b.disabled = false; b.textContent = '폴더형(zip) 받기'; }
+          }, 30);
+        };
+        $('#wbUrl').oninput =function () { data.publishUrl = this.value.trim(); var el = form.querySelector('[data-k="publishUrl"]'); if (el) el.value = this.value; changed(); };
+        $('#wbQr').onclick = function () { qrInto($('#wbQrBox'), $('#wbUrl').value.trim(), '승강기 교체공사 제안서 · 현대엘리베이터', '_웹_QR.png'); };
+      }
+      $('#wbUrl').value = data.publishUrl || ''; $('#wbQrBox').innerHTML = '';
+      $('#wbFrame').srcdoc = shell(JSON.stringify(custData()).replace(/<\//g, '<\\/'), false, fontBlobCss);   // 미리보기는 원본 글꼴로 바로 (받는 파일은 글꼴 줄여서)
+      $('#wbInfo').innerHTML = '<b>' + esc(data.site.name || '') + '</b>' + (window.HE_STORY ? ' · 고객 제출용 PPT 구성 기준' : '') + '<br><small>내보낸 파일은 인터넷 없이 열립니다</small>';
+      m.classList.add('open');
+    });
+  }
   /* ---------------- 엑셀 업로드 ---------------- */
   // 클릭 직후 동기적으로 파일을 만들어야 브라우저가 다운로드를 막지 않는다 (fetch 등 비동기 사용 금지)
   function dataUriToBlob(uri) {
@@ -6245,13 +6277,11 @@ window.STORY_CONFIG = {
     };
     $('#bOpen').onclick = openJson;
     $('#bSave').onclick = saveJson;
-    $('#bExport').onclick = exportHtml;
+    $('#bExport').onclick = openWeb;
     if ($('#bStory')) $('#bStory').onclick = function () {   // ver 1 작성기에는 이 버튼이 없음 (없으면 건너뜀 — 2026-11-30 ver 1 미리보기 · PPT 버튼 멈춤 수정)
-      if (!validate()) return; var b = this; b.disabled = true; ensureVideos(S.videoKeys(data)).then(function () { b.disabled = false; window.HE_STORY.open(custData()); }); };   // GitHub판: 특별 제안 영상(videos/)을 먼저 받아 모바일 파일에 넣음   // 모바일 스토리형 (2026-11-27)
-    $('#bQr').onclick = function () { openModal('#mQr'); makeQr(); };
+      if (!validate()) return; var b = this; b.disabled = true; ensureVideos(S.videoKeys(data)).then(function () { b.disabled = false; window.HE_STORY.open(custData(), { url: data.storyUrl || '', onUrl: function (v) { data.storyUrl = v; changed(); }, qr: function (box, url) { qrInto(box, url, '모바일 제안서 · 현대엘리베이터', '_모바일_QR.png'); } }); }); };   // GitHub판: 특별 제안 영상(videos/)을 먼저 받아 모바일 파일에 넣음   // 모바일 스토리형 (2026-11-27)
     $('#bPpt').onclick = function () { $('#pptStat').textContent = ''; renderSlides(); openModal('#mPpt'); };
     wirePpt();
-    $('#qrUrl').oninput = function () { data.publishUrl = this.value; var el = form.querySelector('[data-k="publishUrl"]'); if (el) el.value = this.value; changed(); makeQr(); };
     document.querySelectorAll('[data-close]').forEach(function (b) { b.onclick = function () { b.closest('.modal').classList.remove('open'); }; });
     document.querySelectorAll('.seg button').forEach(function (b) { b.onclick = function () { setDevice(b.dataset.dev); }; });
     setDevice('ppt');   // 미리보기 기본 = PPT
