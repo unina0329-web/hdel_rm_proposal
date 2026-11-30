@@ -6246,7 +6246,8 @@ window.STORY_CONFIG = {
     $('#bOpen').onclick = openJson;
     $('#bSave').onclick = saveJson;
     $('#bExport').onclick = exportHtml;
-    $('#bStory').onclick = function () { if (!validate()) return; var b = this; b.disabled = true; ensureVideos(S.videoKeys(data)).then(function () { b.disabled = false; window.HE_STORY.open(custData()); }); };   // GitHub판: 특별 제안 영상(videos/)을 먼저 받아 모바일 파일에 넣음   // 모바일 스토리형 (2026-11-27)
+    if ($('#bStory')) $('#bStory').onclick = function () {   // ver 1 작성기에는 이 버튼이 없음 (없으면 건너뜀 — 2026-11-30 ver 1 미리보기 · PPT 버튼 멈춤 수정)
+      if (!validate()) return; var b = this; b.disabled = true; ensureVideos(S.videoKeys(data)).then(function () { b.disabled = false; window.HE_STORY.open(custData()); }); };   // GitHub판: 특별 제안 영상(videos/)을 먼저 받아 모바일 파일에 넣음   // 모바일 스토리형 (2026-11-27)
     $('#bQr').onclick = function () { openModal('#mQr'); makeQr(); };
     $('#bPpt').onclick = function () { $('#pptStat').textContent = ''; renderSlides(); openModal('#mPpt'); };
     wirePpt();
